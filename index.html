@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TVA Anomaly Files — Redistribution of the Multiverse</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"></script>
+<style>
+:root{--bg1:#06101f;--bg2:#13284a;--ac:#4fc3ff;--ac2:#ff4a3d;--tx:#eaf4ff;--mu:#9fb6d3;--cd:rgba(255,255,255,.06);--ln:rgba(255,255,255,.16)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg1)}
+body{margin:0;font-family:Barlow,"Segoe UI",sans-serif;color:var(--tx);min-height:100vh;
+ background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px),
+ radial-gradient(1200px 700px at 85% -10%,color-mix(in srgb,var(--ac) 28%,transparent),transparent 60%),
+ radial-gradient(900px 600px at 0% 100%,color-mix(in srgb,var(--ac2) 22%,transparent),transparent 60%),
+ linear-gradient(160deg,var(--bg1),var(--bg2));background-attachment:fixed;transition:background .4s}
+.hidden{display:none!important}
+.disp{font-family:"Bebas Neue",Impact,sans-serif;letter-spacing:.04em;font-weight:400}
+header{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 22px;background:color-mix(in srgb,var(--bg1) 88%,transparent);backdrop-filter:blur(10px);border-bottom:2px solid var(--ac)}
+.brand{font-size:1.5rem;color:var(--ac);margin-right:auto}
+.brand small{color:var(--mu);font-size:.8rem;font-family:Barlow;letter-spacing:0;margin-left:8px}
+.themes{display:flex;gap:6px;flex-wrap:wrap}
+.tb{padding:7px 12px;border:1px solid var(--ln);background:var(--cd);color:var(--tx);cursor:pointer;font-family:"Bebas Neue";font-size:1rem;letter-spacing:.05em;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.tb.on{background:var(--ac);color:var(--bg1);border-color:var(--ac)}
+.hero{padding:56px 24px 28px;max-width:1200px;margin:0 auto}
+.hero .ey{color:var(--ac2);font-weight:600}
+.hero h1{margin:6px 0 10px;font-size:clamp(3rem,10vw,8rem);line-height:.9;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:720px;color:var(--mu);font-size:1.1rem;line-height:1.55}
+.hero .by{margin-top:14px;color:var(--tx);font-weight:600}
+.hero .by span{color:var(--mu);font-weight:400}
+.sec{max-width:1400px;margin:0 auto;padding:10px 24px 30px}
+.sec h2{font-size:2.2rem;margin:20px 0 4px;color:var(--ac)}
+.sec>p{margin:0 0 14px;color:var(--mu)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{border:1px solid var(--ln);background:var(--cd);cursor:pointer;padding:0 0 12px;transition:transform .15s,border-color .15s;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%)}
+.card:hover{transform:translateY(-4px);border-color:var(--ac)}
+.card canvas{width:100%;height:150px;display:block;background:#000}
+.card .t{padding:10px 14px 0}
+.card .id{color:var(--ac2);font-size:.85rem;font-weight:600}
+.card h3{margin:2px 0 4px;font-size:1.5rem;line-height:1;color:var(--tx)}
+.card .k{color:var(--mu);font-size:.88rem}
+.panel{border:1px solid var(--ln);background:var(--cd);padding:16px 18px}
+.panel h4{margin:0 0 10px;font-size:1.4rem;color:var(--ac)}
+.studio{max-width:1600px;margin:0 auto;padding:16px 22px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.btn{padding:9px 16px;border:1px solid var(--ac);background:transparent;color:var(--ac);cursor:pointer;font-family:"Bebas Neue";font-size:1.05rem;letter-spacing:.05em}
+.btn:hover,.btn.on{background:var(--ac);color:var(--bg1)}
+select{padding:8px 10px;background:var(--bg1);color:var(--tx);border:1px solid var(--ln);font-family:Barlow;font-size:.95rem;max-width:100%}
+.sg{display:grid;grid-template-columns:340px 1fr;gap:16px}
+@media(max-width:1000px){.sg{grid-template-columns:1fr}.r3{grid-template-columns:1fr!important}}
+.pr{margin-bottom:12px}
+.pr .top{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:.92rem;margin-bottom:4px}
+.pr input[type=number]{width:78px;background:rgba(0,0,0,.35);color:var(--tx);border:1px solid var(--ln);padding:3px 6px;text-align:right}
+input[type=range]{width:100%;accent-color:var(--ac)}
+.seg{display:flex;gap:6px;margin:6px 0 12px}
+.seg .btn{flex:1;padding:6px}
+.rd{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--ln);font-size:.92rem}
+.rd b{color:var(--ac2);font-family:Consolas,monospace;font-weight:400;text-align:right}
+.r3{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:16px;margin-top:16px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tx{color:var(--mu);line-height:1.6;font-size:1rem}
+.fm{font-family:Consolas,monospace;color:var(--tx);background:rgba(0,0,0,.35);padding:10px 12px;overflow-x:auto;margin:6px 0}
+#p3{height:600px}#p2{height:340px}.sm{height:230px}
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.duel{grid-template-columns:1fr}}
+.duel .pl{height:430px}
+footer{text-align:center;padding:26px 14px;color:var(--mu);font-size:.9rem}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.nv{display:flex;gap:2px;border:1px solid var(--ln);padding:3px;background:var(--cd)}
+.nv a{padding:5px 14px;cursor:pointer;font-family:"Bebas Neue";letter-spacing:.05em;font-size:1.05rem;color:var(--mu)}
+.nv a.on{background:var(--ac);color:var(--bg1)}
+.hero{max-width:none;margin:0;padding:40px 5vw 0;position:relative;min-height:calc(100vh - 62px);display:flex;flex-direction:column}
+#hs{position:absolute;top:0;right:0;bottom:130px;left:28%;z-index:0}
+.hero .hx{position:relative;z-index:2;max-width:560px;margin-top:3vh}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+#hCap{position:absolute;right:5vw;bottom:140px;z-index:2;text-align:right;color:var(--mu);font-size:.9rem}
+#hCap b{display:block;font-family:"Bebas Neue";font-size:1.8rem;color:var(--ac);letter-spacing:.04em;font-weight:400}
+#dock{position:relative;z-index:2;margin-top:auto;display:flex;gap:10px;overflow-x:auto;padding:12px 0 16px}
+.dk{flex:0 0 auto;width:124px;cursor:pointer;border:1px solid var(--ln);background:color-mix(in srgb,var(--bg1) 75%,transparent);font-size:.78rem;color:var(--mu)}
+.dk:hover{border-color:var(--ac);color:var(--tx)}.dk canvas{width:100%;height:78px;display:block}.dk span{display:block;padding:4px 6px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;padding:8px 14px 0}.chips span{font-size:.72rem;border:1px solid var(--ln);padding:1px 7px;color:var(--mu)}
+.ap{margin:6px 0 0;padding-left:18px;color:var(--mu);line-height:1.7}
+.sw{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.swb{width:34px;height:22px;border:2px solid transparent;cursor:pointer;color:var(--tx);font-size:.7rem;background:var(--cd)}.swb.on{border-color:#fff}
+#cin{position:fixed;left:0;right:0;bottom:0;top:var(--hh,62px);z-index:5}
+#cp{position:absolute;inset:0;z-index:1}#cpart{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ccap{position:absolute;left:5vw;bottom:90px;z-index:3;max-width:480px;pointer-events:none}
+.ccap h2{margin:2px 0 6px;font-size:3rem;line-height:.95;color:var(--tx)}
+.ccap .id{color:var(--ac2);font-weight:600}.ccap div{color:var(--mu);line-height:1.5}
+.cbar{position:absolute;left:0;right:0;bottom:20px;z-index:3;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.cbar .btn{background:color-mix(in srgb,var(--bg1) 70%,transparent)}.cbar .btn.on{background:var(--ac)}
+@media(max-width:800px){#hs{left:0;opacity:.5}.ccap h2{font-size:2rem}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand disp">TVA · ANOMALY FILES<small>Redistribution of the Multiverse</small></div>
+ <nav class="nv" id="nv"><a data-v="home">Home</a><a data-v="exh">Showcase</a><a data-v="studio">Lab</a><a data-v="duel">Face-Off</a><a data-v="cin">Cinema</a></nav>
+ <div class="themes" id="themes"></div>
+</header>
+
+<div id="home">
+ <div class="hero" id="hero">
+  <div id="hs"></div><div id="hCap"></div>
+  <div class="hx">
+   <div class="ey" id="hEy"></div>
+   <h1 class="disp">Anomaly<br>Files</h1>
+   <p>The Time Variance Authority has pruned thirteen joint distributions that the Sacred Timeline was never meant to contain: copulas that twist, conditionals that split into two peaks, supports shaped like rings and crosses. Open a file, bend its parameters, then prune the timeline down to its densest region.</p>
+   <div class="by">Sarah <span>· 1st Year M.Sc. Statistics with Data Science · Rajagiri College of Social Sciences</span> <a href="https://www.linkedin.com/in/sarah-shaiju" target="_blank" rel="noopener" style="color:var(--ac);margin-left:10px;font-weight:600;text-decoration:none">LinkedIn ↗</a></div>
+   <div class="cta"><a class="btn" href="#/plackett">Enter the Lab</a><a class="btn" href="#exhibition">Showcase</a><a class="btn" href="#duel">Face-Off</a><a class="btn" href="#cinema">Cinema</a></div>
+  </div>
+  <div id="dock"></div>
+ </div>
+ <div class="sec" id="exh"><h2 class="disp">Showcase · 13 Variants</h2><p>Click a case file to open it in the Lab.</p><div class="grid" id="grid"></div></div>
+ <div class="sec" id="duelS"><h2 class="disp">Variant Face-Off</h2><p>Hold two anomalies side by side at their default parameters.</p>
+  <div class="bar"><select id="dA"></select><select id="dB"></select><button class="btn" id="dR">Reset cameras</button></div>
+  <div class="duel"><div class="panel"><div id="duA" class="pl"></div><div class="tx" id="duAi"></div></div><div class="panel"><div id="duB" class="pl"></div><div class="tx" id="duBi"></div></div></div>
+ </div>
+</div>
+
+<div id="cin" class="hidden"><canvas id="cpart"></canvas><div id="cp"></div>
+ <div class="ccap"><div class="id" id="cI"></div><h2 class="disp" id="cT"></h2><div id="cL"></div><div id="cR" style="margin-top:6px;font-size:.9rem"></div></div>
+ <div class="cbar"><button class="btn" id="cPrev">Prev</button><button class="btn" id="cNext">Next</button><button class="btn on" id="cOrb">Orbit</button><button class="btn" id="cTour">Tour all 5 films</button><button class="btn" id="cPul">Pulse</button><button class="btn" id="cSur">Surprise</button><button class="btn" id="cPng">PNG</button></div>
+</div>
+<div id="studio" class="studio hidden">
+ <div class="bar"><button class="btn" id="back">Back to showcase</button><button class="btn" id="prev">Prev</button><button class="btn" id="next">Next</button><select id="pick"></select><span class="disp" style="font-size:1.8rem;color:var(--ac)" id="sT"></span><span id="sI" style="color:var(--ac2);font-weight:600"></span></div>
+ <div class="panel" id="sHead" style="margin-bottom:14px"></div>
+ <div class="sg">
+  <div class="panel">
+   <h4 class="disp">Parameters</h4><div id="params"></div>
+   <div class="seg"><button class="btn" id="reset">Reset</button></div>
+   <h4 class="disp">Render</h4>
+   <div class="seg" id="modes"><button class="btn on" data-m="strata">Strata</button><button class="btn" data-m="clay">Clay</button><button class="btn" data-m="draft">Draft</button></div>
+   <h4 class="disp">Slice plane</h4>
+   <div class="pr"><div class="top"><span>x₀</span><b id="x0v">0</b></div><input type="range" id="x0" min="0" max="1" step="0.001" value="0.5"></div>
+   <h4 class="disp">Prune the timeline</h4>
+   <div class="pr"><div class="top"><span>Keep densest p% (HDR)</span><b id="hdrv">off</b></div><input type="range" id="hdr" min="0" max="99" step="1" value="0"></div>
+   <h4 class="disp">Finish</h4>
+   <div class="sw" id="sw"></div>
+   <div class="seg" id="lt"><button class="btn on" data-l="gallery">Gallery</button><button class="btn" data-l="rim">Rim</button><button class="btn" data-l="chrome">Chrome</button><button class="btn" data-l="plaster">Plaster</button></div>
+   <h4 class="disp">Samples</h4>
+   <div class="seg"><button class="btn" id="drop">Drop 600</button><button class="btn" id="stream">Stream</button><button class="btn" id="clr">Clear</button></div>
+   <div class="seg"><button class="btn" id="orbit">Auto-orbit</button></div>
+   <div id="rd"></div>
+  </div>
+  <div class="panel" style="padding:6px"><div id="p3"></div></div>
+ </div>
+ <div class="r3" style="grid-template-columns:1.3fr 1fr 1fr 1fr">
+  <div class="panel"><h4 class="disp">Contour print</h4><div id="p2"></div></div>
+  <div class="panel"><h4 class="disp">f_X(x)</h4><div id="pX" class="sm"></div></div>
+  <div class="panel"><h4 class="disp">f_Y(y)</h4><div id="pY" class="sm"></div></div>
+  <div class="panel"><h4 class="disp">f(y | x₀)</h4><div id="pC" class="sm"></div></div>
+ </div>
+ <div class="panel" style="margin-top:16px">
+  <div class="tabs" id="tabs"><button class="btn on" data-t="f">Formula anatomy</button><button class="btn" data-t="w">In the wild</button><button class="btn" data-t="l">Lineage</button></div>
+  <div id="tabBody" class="tx"></div>
+ </div>
+</div>
+<footer>Anomaly Files by Sarah, Rajagiri College of Social Sciences · <a href="https://www.linkedin.com/in/sarah-shaiju" target="_blank" rel="noopener" style="color:var(--ac)">Connect on LinkedIn</a>. Marvel themes are fan-made colour palettes only.</footer>
+
+<script>
+const $=id=>document.getElementById(id),PI=Math.PI,sq=Math.sqrt;
+function lg(z){if(z<.5)return Math.log(PI/Math.abs(Math.sin(PI*z)))-lg(1-z);z-=1;const c=[.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];let x=c[0];for(let i=1;i<9;i++)x+=c[i]/(z+i);const t=z+7.5;return .5*Math.log(2*PI)+(z+.5)*Math.log(t)-t+Math.log(x)}
+const bvn=(a,b,r)=>Math.exp(-(a*a-2*r*a*b+b*b)/(2*(1-r*r)))/(2*PI*sq(1-r*r));
+const fm=v=>{if(v==null||isNaN(v))return'—';if(!isFinite(v))return v>0?'∞':'−∞';const a=Math.abs(v);return(a!==0&&(a>=1e5||a<1e-3))?v.toExponential(2):(+v.toFixed(4)).toString()};
+const P=(k,l,a,b,s,d)=>({k,l,min:a,max:b,step:s,v:d});
+
+/* ---------- THEMES ---------- */
+const TH={
+avengers:{n:'The Avengers',y:'2012',line:'Earth’s mightiest variants assemble',c:{'--bg1':'#06101f','--bg2':'#13284a','--ac':'#4fc3ff','--ac2':'#ff4a3d','--tx':'#eaf4ff','--mu':'#9fb6d3'},sc:[[0,'#06142b'],[.3,'#1458b8'],[.6,'#4fc3ff'],[.82,'#f4fbff'],[1,'#ff4a3d']],clay:'#8fb4d9'},
+ultron:{n:'Age of Ultron',y:'2015',line:'Peace in our time, by the numbers',c:{'--bg1':'#14040a','--bg2':'#3a0a14','--ac':'#ff3434','--ac2':'#ffd23d','--tx':'#ffeceb','--mu':'#d3a0a0'},sc:[[0,'#1a0408'],[.3,'#7d0f1f'],[.6,'#ff3434'],[.85,'#ff9a3d'],[1,'#ffe23d']],clay:'#b86b6b'},
+infinity:{n:'Infinity War',y:'2018',line:'Half of all probability, gone',c:{'--bg1':'#0e0418','--bg2':'#2d0f52','--ac':'#b56bff','--ac2':'#ffc933','--tx':'#f4eaff','--mu':'#b9a3d6'},sc:[[0,'#12051f'],[.3,'#4b1d8f'],[.6,'#b56bff'],[.82,'#ff6bd0'],[1,'#ffc933']],clay:'#9a7bc4'},
+endgame:{n:'Endgame',y:'2019',line:'Every timeline, one more time',c:{'--bg1':'#07080f','--bg2':'#1f1a0a','--ac':'#ffd34d','--ac2':'#3de0ff','--tx':'#fff8e6','--mu':'#c4b78f'},sc:[[0,'#0a0b18'],[.3,'#25358a'],[.58,'#3de0ff'],[.82,'#ffd34d'],[1,'#fff4cc']],clay:'#c9b06a'},
+doomsday:{n:'Doomsday',y:'2026',line:'Every incursion ends at Doom',c:{'--bg1':'#020d07','--bg2':'#0b2a18','--ac':'#3dff8b','--ac2':'#c4ced6','--tx':'#eafff2','--mu':'#8fb8a0'},sc:[[0,'#03120a'],[.3,'#0d5a30'],[.6,'#27d46f'],[.85,'#c8ff8a'],[1,'#f2fff0']],clay:'#6aa384'}
+};
+let thK='avengers';
+
+/* ---------- THE 13 VARIANTS ---------- */
+const cop=[0.01,.99,.01,.99];
+const D=[
+{id:'plackett',name:'Plackett Copula',cn:'The Cross-Ratio Variant',kind:'Copula density',
+ params:[P('th','θ (odds ratio)',.05,40,.05,8)],range:()=>cop,
+ pdf:(u,v,p)=>{const t=p.th,a=1+(t-1)*(u+v);return t*(1+(t-1)*(u+v-2*u*v))/Math.pow(a*a-4*t*(t-1)*u*v,1.5)},
+ f:'c(u,v) = θ[1+(θ−1)(u+v−2uv)] / {[1+(θ−1)(u+v)]² − 4θ(θ−1)uv}^(3/2)',sup:'Unit square (0,1)², uniform marginals',
+ wild:'Agreement between two raters, and any 2×2 table summarised by a single odds ratio. θ is that odds ratio, so θ = 1 is independence.',lin:'Plackett (1965), JASA. Mardia (1970) studied it as a family of bivariate distributions with constant cross-product ratio.'},
+{id:'amh',name:'Ali–Mikhail–Haq Copula',cn:'The Haq Branch',kind:'Copula density',
+ params:[P('th','θ',-1,.99,.01,.9)],range:()=>cop,
+ pdf:(u,v,p)=>{const t=p.th,d=1-t*(1-u)*(1-v);return(1+t*((1+u)*(1+v)-3)+t*t*(1-u)*(1-v))/(d*d*d)},
+ f:'c(u,v) = [1 + θ((1+u)(1+v) − 3) + θ²(1−u)(1−v)] / [1 − θ(1−u)(1−v)]³',sup:'(0,1)²; Kendall τ stays between −0.18 and 1/3',
+ wild:'Mildly dependent risks where an Archimedean form is wanted but strong dependence is not.',lin:'Ali, Mikhail & Haq (1978), J. Multivariate Analysis.'},
+{id:'gb',name:'Gumbel–Barnett Copula',cn:'The Barnett Loop',kind:'Copula density',
+ params:[P('th','θ',0,1,.01,.85)],range:()=>cop,
+ pdf:(u,v,p)=>{const a=Math.log(u),b=Math.log(v);return Math.exp(-p.th*a*b)*((1-p.th*a)*(1-p.th*b)-p.th)},
+ f:'c(u,v) = exp(−θ ln u ln v) · [(1 − θ ln u)(1 − θ ln v) − θ]',sup:'(0,1)²; negative dependence only',
+ wild:'A rare copula that can only describe negative association, useful for competing risks. Exponential margins give Gumbel’s Type I bivariate exponential.',lin:'Gumbel (1960); Barnett (1980).'},
+{id:'joe',name:'Joe Copula',cn:'The Upper-Tail Spike',kind:'Copula density',clip:1,
+ params:[P('th','θ (≥ 1)',1,8,.05,2.5)],range:()=>cop,
+ pdf:(u,v,p)=>{const t=p.th,a=1-u,b=1-v,A=Math.pow(a,t),B=Math.pow(b,t),d=A+B-A*B;return Math.pow(d,1/t-2)*Math.pow(a,t-1)*Math.pow(b,t-1)*(t-1+d)},
+ f:'c(u,v) = D^(1/θ−2) (1−u)^(θ−1) (1−v)^(θ−1) (θ−1+D),   D = (1−u)^θ + (1−v)^θ − (1−u)^θ(1−v)^θ',sup:'(0,1)²; upper-tail dependence 2 − 2^(1/θ)',
+ wild:'Several very large losses arriving together. Mirror image of Clayton: the spike sits at (1,1).',lin:'Joe (1993, 1997).'},
+{id:'lomax',name:'Mardia Bivariate Lomax',cn:'The Frailty Echo',kind:'Continuous · Pareto II',
+ params:[P('a','a (shape)',.8,8,.1,2.5),P('s1','σ₁',.3,3,.1,1),P('s2','σ₂',.3,3,.1,1)],
+ range:p=>{const q=Math.min(15,Math.pow(.03,-1/p.a)-1);return[0,q*p.s1,0,q*p.s2]},
+ pdf:(x,y,p)=>p.a*(p.a+1)/(p.s1*p.s2)*Math.pow(1+x/p.s1+y/p.s2,-(p.a+2)),
+ f:'f(x,y) = a(a+1)/(σ₁σ₂) · (1 + x/σ₁ + y/σ₂)^−(a+2)',sup:'x > 0, y > 0; Corr = 1/a for a > 2',
+ wild:'Two exponential lifetimes that share one hidden gamma-distributed rate. Insurance claims from the same underlying risk.',lin:'Mardia (1962); Lindley & Singpurwalla (1986) on shared frailty.'},
+{id:'pearson2',name:'Pearson Type II (Bounded Elliptical)',cn:'The Hard-Edged Dome',kind:'Continuous · elliptical',clip:1,
+ params:[P('m','m (shape)',-.5,6,.1,1.5),P('rho','ρ',-.95,.95,.01,.5),P('s1','σ₁',.3,3,.1,1),P('s2','σ₂',.3,3,.1,1)],
+ range:p=>[-1.05*p.s1,1.05*p.s1,-1.05*p.s2,1.05*p.s2],
+ pdf:(x,y,p)=>{const o=1-p.rho*p.rho,a=x/p.s1,b=y/p.s2,Q=(a*a-2*p.rho*a*b+b*b)/o;return Q<1?(p.m+1)/(PI*p.s1*p.s2*sq(o))*Math.pow(1-Q,p.m):0},
+ f:'f(x,y) = (m+1) / (π σ₁σ₂ √(1−ρ²)) · (1 − Q)^m   for Q < 1',sup:'Inside the ellipse Q < 1',
+ wild:'Measurement errors that physically cannot exceed a limit. m = 0 is a flat-topped uniform disc.',lin:'Pearson (1923); Fang, Kotz & Ng (1990).'},
+{id:'kotz',name:'Kotz Type Distribution',cn:'The Crater Ring',kind:'Continuous · elliptical',clip:1,
+ params:[P('N','N',.6,5,.1,2),P('s','s',.5,3,.1,1),P('r','r',.2,2,.05,.5),P('rho','ρ',-.95,.95,.01,.3)],
+ range:p=>{const k=Math.min(9,sq(Math.pow((12+3*p.N)/p.r,1/p.s)));return[-k,k,-k,k]},
+ pdf:(x,y,p)=>{const o=1-p.rho*p.rho,Q=(x*x-2*p.rho*x*y+y*y)/o;if(Q<=0)return null;return p.s*Math.pow(p.r,p.N/p.s)/(PI*Math.exp(lg(p.N/p.s))*sq(o))*Math.pow(Q,p.N-1)*Math.exp(-p.r*Math.pow(Q,p.s))},
+ f:'f(x,y) ∝ Q^(N−1) · exp(−r Q^s),   Q = (x² − 2ρxy + y²)/(1−ρ²)',sup:'ℝ²; N = s = 1, r = ½ gives the bivariate normal',
+ wild:'With N > 1 the peak is a ring, not a point: a hollow bell. Used to stress-test methods that assume a central mode.',lin:'Kotz (1975); Fang, Kotz & Ng (1990).'},
+{id:'jsu',name:'Johnson S_U Bivariate',cn:'The Sinh Warp',kind:'Continuous · transformed normal',
+ params:[P('g1','γ₁',-2,2,.1,.6),P('g2','γ₂',-2,2,.1,-.5),P('d1','δ₁',.5,4,.1,1.4),P('d2','δ₂',.5,4,.1,1.4),P('rho','ρ',-.95,.95,.01,.5)],
+ range:p=>{const q=(g,d,s)=>Math.sinh((s-g)/d);return[q(p.g1,p.d1,-3.2),q(p.g1,p.d1,3.2),q(p.g2,p.d2,-3.2),q(p.g2,p.d2,3.2)]},
+ pdf:(x,y,p)=>bvn(p.g1+p.d1*Math.asinh(x),p.g2+p.d2*Math.asinh(y),p.rho)*p.d1*p.d2/sq((1+x*x)*(1+y*y)),
+ f:'f(x,y) = φ₂(γ₁+δ₁ sinh⁻¹x, γ₂+δ₂ sinh⁻¹y; ρ) · δ₁δ₂ / √[(1+x²)(1+y²)]',sup:'ℝ²',
+ wild:'Fitting data that is skewed and heavy-tailed by matching four moments per variable.',lin:'Johnson (1949), Biometrika. Part of the S_N, S_L, S_B, S_U translation system.'},
+{id:'ncond',name:'Normal Conditionals (Arnold)',cn:'The Double Peak Paradox',kind:'Conditionally specified',norm:1,
+ params:[P('a','a',.2,3,.05,1),P('b','b',.2,3,.05,1),P('c','c (x²y² term)',.02,3,.05,1),P('d','d (xy term)',-4,4,.05,2.5)],
+ range:()=>[-4.5,4.5,-4.5,4.5],pdf:(x,y,p)=>Math.exp(-.5*(p.a*x*x+p.b*y*y+p.c*x*x*y*y)+p.d*x*y),
+ f:'f(x,y) ∝ exp{ −½(ax² + by² + cx²y²) + dxy }',sup:'ℝ²; normalised numerically over the window',
+ wild:'Every slice parallel to an axis is a normal curve, yet the joint surface can have two peaks. A standard warning for Gibbs sampler users.',lin:'Arnold, Castillo & Sarabia (1999), Conditional Specification of Statistical Models.'},
+{id:'exco',name:'Exponential Conditionals (Arnold–Strauss)',cn:'The Hazard Mirror',kind:'Conditionally specified',norm:1,
+ params:[P('l1','λ₁',.2,3,.1,1),P('l2','λ₂',.2,3,.1,1),P('l3','λ₃',0,6,.05,2)],
+ range:p=>[0,4.5/p.l1,0,4.5/p.l2],pdf:(x,y,p)=>Math.exp(-p.l1*x-p.l2*y-p.l3*x*y),
+ f:'f(x,y) ∝ exp(−λ₁x − λ₂y − λ₃xy)',sup:'x > 0, y > 0; X | Y = y ~ Exp(λ₁ + λ₃y)',
+ wild:'Knowing one lifetime changes the other’s hazard linearly. Only zero or negative dependence is possible.',lin:'Arnold & Strauss (1988), JASA.'},
+{id:'invdir',name:'Inverted Dirichlet',cn:'The Shared Denominator',kind:'Continuous · beta prime',clip:1,
+ params:[P('a1','α₁',.5,8,.1,2),P('a2','α₂',.5,8,.1,3),P('a3','α₃',.8,10,.1,4)],
+ range:p=>{const d=Math.max(p.a3-1,.6);return[0,Math.min(25,3+4*p.a1/d),0,Math.min(25,3+4*p.a2/d)]},
+ pdf:(x,y,p)=>(x<=0||y<=0)?null:Math.exp(lg(p.a1+p.a2+p.a3)-lg(p.a1)-lg(p.a2)-lg(p.a3)+(p.a1-1)*Math.log(x)+(p.a2-1)*Math.log(y)-(p.a1+p.a2+p.a3)*Math.log(1+x+y)),
+ f:'f(x,y) = Γ(α₁+α₂+α₃)/[Γ(α₁)Γ(α₂)Γ(α₃)] · x^(α₁−1) y^(α₂−1) / (1+x+y)^(α₁+α₂+α₃)',sup:'x > 0, y > 0; always positively correlated',
+ wild:'Two variance ratios sharing the same error variance in the denominator.',lin:'Tiao & Guttman (1965), JASA.'},
+{id:'gum2',name:'Gumbel Type II Exponential',cn:'The Weak Tie',kind:'Continuous · FGM margins',
+ params:[P('al','α',-1,1,.01,.9)],range:()=>[0,5,0,5],
+ pdf:(x,y,p)=>Math.exp(-x-y)*(1+p.al*(2*Math.exp(-x)-1)*(2*Math.exp(-y)-1)),
+ f:'f(x,y) = e^(−x−y) [1 + α(2e^(−x) − 1)(2e^(−y) − 1)]',sup:'x > 0, y > 0; Corr = α/4, so |Corr| ≤ 0.25',
+ wild:'Slightly dependent lifetimes where both margins must stay exactly Exp(1).',lin:'Gumbel (1960), JASA.'},
+{id:'cauchyc',name:'Cauchy Conditionals',cn:'The Cross of Chaos',kind:'Conditionally specified',norm:1,
+ params:[P('l0','λ₀',.2,3,.1,1),P('l1','λ₁',.2,3,.1,1),P('l2','λ₂',.2,3,.1,1),P('l3','λ₃',.05,3,.05,1)],
+ range:()=>[-6,6,-6,6],pdf:(x,y,p)=>1/(p.l0+p.l1*x*x+p.l2*y*y+p.l3*x*x*y*y),
+ f:'f(x,y) ∝ 1 / (λ₀ + λ₁x² + λ₂y² + λ₃x²y²)',sup:'ℝ²; no moments exist',
+ wild:'A counterexample factory: heavy arms stretch along both axes, giving a cross-shaped surface. Every conditional is Cauchy.',lin:'Arnold, Castillo & Sarabia (1999).'}
+];
+D.forEach((d,i)=>{d.i=i;d.num='TVA-'+String(i+1).padStart(3,'0')});
+const EX={
+plackett:{lore:'Two timelines, one 2×2 table: variants that survive the Snap against variants that do not. θ is the odds ratio tying their fates together.',apps:['Rater agreement','2×2 odds ratios','Epidemiology']},
+amh:{lore:'Two Stones that barely influence each other. The dependence is real but capped: Kendall τ never exceeds 1/3.',apps:['Weakly linked risks','Teaching copulas','Sensitivity checks']},
+gb:{lore:'Only rivalry is allowed here: the more one timeline wins, the less the other can.',apps:['Competing risks','Negative dependence','Resource contests']},
+joe:{lore:'Many Ultron copies failing at the same instant. All the weight sits in the joint upper tail.',apps:['Joint extreme losses','Catastrophe reinsurance','Flood peaks']},
+lomax:{lore:'Variants that share one hidden Infinity Stone: a gamma frailty that ties their lifetimes together.',apps:['Insurance claims','Shared-frailty survival','Heavy-tailed losses']},
+pearson2:{lore:'Latveria’s dome: a hard-edged ellipse that no probability ever leaves.',apps:['Bounded errors','Simulation on ellipses','Robust modelling']},
+kotz:{lore:'An Arc Reactor ring: with N above 1 the centre is empty and the energy sits on a loop.',apps:['Ring-shaped data','Robust statistics','Simulation tests']},
+jsu:{lore:'The Bifrost bends an ordinary normal timeline through sinh⁻¹, creating skew and heavy tails.',apps:['Skewed returns','Four-moment fitting','Heavy-tailed data']},
+ncond:{lore:'Every slice looks calm and normal, yet the whole surface hides two peaks, like a timeline that branches without warning.',apps:['Gibbs samplers','Conditional modelling','Counterexamples']},
+exco:{lore:'Each hero’s hazard rises with the other’s lifetime: survival times locked in a Civil War.',apps:['Competing lifetimes','Hazard interaction','Reliability']},
+invdir:{lore:'Several heroes ranked against the same Thanos. Every ratio shares one denominator, so they rise and fall together.',apps:['Variance ratios','Shared denominators','Bayesian analysis']},
+gum2:{lore:'A weak Tesseract tie: lifetimes are linked just enough to matter, never above 0.25 correlation.',apps:['Paired lifetimes','Exponential margins','Weak dependence']},
+cauchyc:{lore:'Chaos Magic: no mean, no variance, and arms that stretch along both axes forever.',apps:['Counterexamples','Heavy-tail theory','Conditional specification']}};
+D.forEach(d=>Object.assign(d,EX[d.id]));
+const MN={plackett:'Sling Ring Gateway',amh:'Pym Particle Link',gb:'Loki’s Rivalry',joe:'Ultron Swarm Spike',lomax:'Infinity Stone Frailty',pearson2:'Doom’s Latveria Dome',kotz:'Arc Reactor Ring',jsu:'Bifrost Warp',ncond:'Quantum Realm Fork',exco:'Civil War Hazard',invdir:'Thanos Denominator',gum2:'Tesseract Tether',cauchyc:'Chaos Magic Cross'};
+D.forEach(d=>d.mn=MN[d.id]);
+const defP=d=>{const p={};d.params.forEach(q=>p[q.k]=q.v);return p};
+
+/* ---------- ENGINE ---------- */
+function gridOf(d,p,N){
+ const[x0,x1,y0,y1]=d.range(p),xs=[],ys=[];
+ for(let i=0;i<N;i++){xs.push(x0+(x1-x0)*i/(N-1));ys.push(y0+(y1-y0)*i/(N-1))}
+ const z=ys.map(y=>xs.map(x=>{const v=d.pdf(x,y,p);return(v==null||!isFinite(v))?0:v}));
+ const hx=xs[1]-xs[0],hy=ys[1]-ys[0],w=i=>(i===0||i===N-1)?.5:1;let m=0;
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++)m+=z[j][i]*w(i)*w(j);m*=hx*hy;
+ const mass=m;if(d.norm&&m>0)for(let j=0;j<N;j++)for(let i=0;i<N;i++)z[j][i]/=m;
+ const fx=xs.map((_,i)=>{let s=0;for(let j=0;j<N;j++)s+=z[j][i]*w(j);return s*hy}),fy=ys.map((_,j)=>{let s=0;for(let i=0;i<N;i++)s+=z[j][i]*w(i);return s*hx});
+ let ent=0,M=0,Sx=0,Sy=0,Sxx=0,Syy=0,Sxy=0,mx=0,arg=[0,0];
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){const v=z[j][i]*w(i)*w(j)*hx*hy;if(z[j][i]>0)ent-=v*Math.log(z[j][i]);M+=v;Sx+=v*xs[i];Sy+=v*ys[j];Sxx+=v*xs[i]*xs[i];Syy+=v*ys[j]*ys[j];Sxy+=v*xs[i]*ys[j];if(z[j][i]>mx){mx=z[j][i];arg=[xs[i],ys[j]]}}
+ const mx1=Sx/M,my1=Sy/M,rho=(Sxy/M-mx1*my1)/sq((Sxx/M-mx1*mx1)*(Syy/M-my1*my1));
+ let zd=z.map(r=>r.slice()),clipped=false;
+ if(d.clip){const a=z.flat().filter(v=>v>0).sort((u,v)=>u-v),q=a[Math.floor(.97*(a.length-1))],cap=5*q;if(q>0&&a[a.length-1]>cap){clipped=true;zd=z.map(r=>r.map(v=>Math.min(v,cap)))}}
+ return{ent:ent/M+Math.log(M),xs,ys,z,zd,fx,fy,hx,hy,N,mass:d.norm?1:mass,rawMass:mass,rho,arg,clipped,x0,x1,y0,y1};
+}
+function colAt(sc,t){t=Math.max(0,Math.min(1,t));for(let k=1;k<sc.length;k++)if(t<=sc[k][0]){const a=sc[k-1],b=sc[k],f=(t-a[0])/(b[0]-a[0]),A=h2r(a[1]),B=h2r(b[1]);return A.map((v,i)=>Math.round(v+(B[i]-v)*f))}return h2r(sc[sc.length-1][1])}
+const h2r=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const axs=(t,r)=>({title:{text:t,font:{color:'#fff',size:13}},range:r,color:'#dfe6f5',gridcolor:'rgba(255,255,255,.16)',zerolinecolor:'rgba(255,255,255,.3)',backgroundcolor:'rgba(0,0,0,.25)',showbackground:true});
+const PL=()=>({paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{color:getComputedStyle(document.documentElement).getPropertyValue('--tx')||'#fff'}});
+const CF={responsive:true,displaylogo:false};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+/* ---------- THEME ---------- */
+function applyTheme(k){
+ thK=k;const t=TH[k];for(const v in t.c)document.documentElement.style.setProperty(v,t.c[v]);
+ document.querySelectorAll('.tb').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+ $('hEy').textContent=t.n+' ('+t.y+') · '+t.line;
+ try{localStorage.setItem('tvaTheme',k)}catch(e){}
+ thumbs();if(V==='duel')duelDraw();if(V==='home')heroDraw();if(V==='cin')cinDraw();if(V==='studio')drawStudio();
+}
+$('themes').innerHTML=Object.keys(TH).map(k=>`<button class="tb" data-k="${k}">${TH[k].n}</button>`).join('');
+$('themes').onclick=e=>{const k=e.target.dataset.k;if(k)applyTheme(k)};
+
+/* ---------- HOME ---------- */
+$('grid').innerHTML=D.map(d=>`<div class="card" data-id="${d.id}"><canvas width="250" height="150"></canvas><div class="t"><div class="id">${d.num}</div><h3 class="disp">${d.mn}</h3><div class="k">${d.name} · ${d.kind}</div><div class="chips">${d.apps.map(a=>`<span>${a}</span>`).join('')}</div></div></div>`).join('');
+$('grid').onclick=e=>{const c=e.target.closest('.card');if(c)location.hash='#/'+c.dataset.id};
+function paint(cv,d,sc,n){
+ const G=gridOf(d,defP(d),n),g=cv.getContext('2d');let mx=0;G.zd.forEach(r=>r.forEach(v=>{if(v>mx)mx=v}));
+ const w=cv.width/n,h=cv.height/n;
+ for(let j=0;j<n;j++)for(let k=0;k<n;k++){g.fillStyle=`rgb(${colAt(sc,G.zd[n-1-j][k]/(mx||1))})`;g.fillRect(k*w,j*h,w+1,h+1)}
+}
+function thumbs(){const sc=TH[thK].sc;
+ document.querySelectorAll('.card canvas').forEach((cv,i)=>paint(cv,D[i],sc,30));
+ document.querySelectorAll('.dkc').forEach((cv,i)=>paint(cv,D[i],sc,20));}
+$('dA').innerHTML=$('dB').innerHTML=D.map(d=>`<option value="${d.id}">${d.num} ${d.mn} — ${d.name}</option>`).join('');
+$('dB').value=D[8].id;
+$('dA').onchange=$('dB').onchange=()=>duelDraw();$('dR').onclick=()=>duelDraw();
+function duelDraw(){
+ [['duA','dA','duAi'],['duB','dB','duBi']].forEach(([pid,sid,iid])=>{
+  const d=D.find(q=>q.id===$(sid).value),G=gridOf(d,defP(d),55),t=TH[thK];
+  Plotly.react(pid,[{type:'surface',x:G.xs,y:G.ys,z:G.zd,colorscale:t.sc,showscale:false,contours:{z:{show:true,usecolormap:true,project:{z:true}}}}],
+   Object.assign({title:{text:d.mn+' · '+d.name,font:{color:css('--ac'),size:15}},margin:{l:0,r:0,t:36,b:0},scene:{xaxis:axs('x'),yaxis:axs('y'),zaxis:axs('f'),aspectmode:'manual',aspectratio:{x:1.2,y:1.2,z:.7},camera:{eye:{x:1.6,y:-1.6,z:1}}}},PL()),CF);
+  $(iid).innerHTML=`<b>ρ ≈ ${fm(G.rho)}</b> · mass in window ${fm(G.mass)}<br>${d.f}`;
+ });
+}
+
+/* ---------- STUDIO ---------- */
+const S={pal:-1,lt:'gallery',d:null,p:null,mode:'strata',pts:[],G:null,tab:'f',streamT:null,orbitR:null,ang:0};
+$('pick').innerHTML=D.map(d=>`<option value="${d.id}">${d.num} ${d.mn} — ${d.name}</option>`).join('');
+$('pick').onchange=()=>{location.hash='#/'+$('pick').value};
+$('back').onclick=()=>{location.hash='#exhibition'};
+$('prev').onclick=()=>{location.hash='#/'+D[(S.d.i+12)%13].id};
+$('next').onclick=()=>{location.hash='#/'+D[(S.d.i+1)%13].id};
+function route(){
+ const h=location.hash,m=h.match(/^#\/([\w-]+)/),d=m&&D.find(q=>q.id===m[1]);
+ stopAll();heroStop();
+ const v=d?'studio':({'#exhibition':'exh','#duel':'duel','#cinema':'cin'}[h]||'home');V=v;
+ $('home').classList.toggle('hidden',!['home','exh','duel'].includes(v));
+ $('hero').classList.toggle('hidden',v!=='home');$('exh').classList.toggle('hidden',v!=='exh');$('duelS').classList.toggle('hidden',v!=='duel');
+ $('cin').classList.toggle('hidden',v!=='cin');$('studio').classList.toggle('hidden',v!=='studio');
+ document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');
+ document.querySelectorAll('#nv a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+ document.body.style.overflow=v==='cin'?'hidden':'';
+ if(v==='studio')open(d);
+ else{S.d=null;['p3','p2','pX','pY','pC'].forEach(i=>{try{Plotly.purge(i)}catch(e){}})}
+ if(v==='home'){heroDraw();heroStart()}
+ if(v==='duel')duelDraw();
+ if(v==='cin')cinStart();
+ window.scrollTo(0,0);
+}
+function open(d){
+ S.d=d;S.last=d.id;S.p=defP(d);S.pts=[];$('hdr').value=0;$('hdrv').textContent='off';$('pick').value=d.id;$('sT').textContent=d.mn;$('sI').textContent=d.num+' · '+d.name;
+ $('sHead').innerHTML=`<div style="display:flex;gap:28px;flex-wrap:wrap"><div style="flex:2;min-width:280px"><div style="color:var(--ac2);font-weight:600">${d.num} · ${d.kind}</div><div class="tx" style="margin-top:6px"><b style="color:var(--ac)">TVA file note.</b> ${d.lore}</div></div><div style="flex:1;min-width:240px"><b class="disp" style="font-size:1.4rem;color:var(--ac)">Key applications</b><ul class="ap">${d.apps.map(a=>`<li>${a}</li>`).join('')}</ul></div></div>`;
+ buildParams();$('x0').value=.5;tabShow();drawStudio();
+}
+function buildParams(){
+ $('params').innerHTML='';
+ S.d.params.forEach(q=>{
+  const w=document.createElement('div');w.className='pr';
+  w.innerHTML=`<div class="top"><span>${q.l}</span><input type="number" min="${q.min}" max="${q.max}" step="${q.step}" value="${S.p[q.k]}"></div><input type="range" min="${q.min}" max="${q.max}" step="${q.step}" value="${S.p[q.k]}">`;
+  $('params').appendChild(w);const r=w.querySelector('[type=range]'),n=w.querySelector('[type=number]');
+  r.oninput=()=>{n.value=r.value;S.p[q.k]=+r.value;S.pts=[];drawStudio()};
+  n.onchange=()=>{let v=parseFloat(n.value);if(isNaN(v))v=q.v;v=Math.min(q.max,Math.max(q.min,v));n.value=r.value=v;S.p[q.k]=v;S.pts=[];drawStudio()};
+ });
+}
+$('reset').onclick=()=>{S.p=defP(S.d);S.pts=[];buildParams();drawStudio()};
+$('modes').onclick=e=>{const m=e.target.dataset.m;if(!m)return;S.mode=m;document.querySelectorAll('#modes .btn').forEach(b=>b.classList.toggle('on',b.dataset.m===m));drawStudio()};
+$('x0').oninput=()=>drawStudio();
+function stopAll(){cinStop();clearInterval(S.streamT);S.streamT=null;cancelAnimationFrame(S.orbitR);S.orbitR=null;$('stream')&&$('stream').classList.remove('on');$('orbit')&&$('orbit').classList.remove('on')}
+$('clr').onclick=()=>{S.pts=[];drawStudio()};
+$('drop').onclick=()=>{dropPts(600);pushPts()};
+$('stream').onclick=()=>{if(S.streamT){clearInterval(S.streamT);S.streamT=null;$('stream').classList.remove('on')}else{$('stream').classList.add('on');S.streamT=setInterval(()=>{dropPts(25);pushPts()},90)}};
+$('orbit').onclick=()=>{if(S.orbitR){cancelAnimationFrame(S.orbitR);S.orbitR=null;$('orbit').classList.remove('on')}else{$('orbit').classList.add('on');const f=()=>{S.ang+=.008;Plotly.relayout('p3',{'scene.camera.eye':{x:2.1*Math.cos(S.ang),y:2.1*Math.sin(S.ang),z:1}});S.orbitR=requestAnimationFrame(f)};f()}};
+function dropPts(n){
+ const G=S.G,N=G.N,cdf=new Float64Array(N*N);let t=0;
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){t+=G.z[j][i];cdf[j*N+i]=t}
+ if(t<=0)return;
+ for(let k=0;k<n;k++){
+  const r=Math.random()*t;let lo=0,hi=N*N-1;while(lo<hi){const m=(lo+hi)>>1;if(cdf[m]<r)lo=m+1;else hi=m}
+  const i=lo%N,j=(lo-i)/N;S.pts.push([G.xs[i]+(Math.random()-.5)*G.hx,G.ys[j]+(Math.random()-.5)*G.hy,G.zd[j][i]*1.02+1e-9]);
+ }
+ if(S.pts.length>3000)S.pts.splice(0,S.pts.length-3000);
+}
+function pushPts(){
+ const a=S.pts;Plotly.restyle('p3',{x:[a.map(q=>q[0])],y:[a.map(q=>q[1])],z:[a.map(q=>q[2])]},[2]);
+ Plotly.restyle('p2',{x:[a.map(q=>q[0])],y:[a.map(q=>q[1])]},[2]);$('nS').textContent=a.length;
+}
+function drawStudio(){
+ const d=S.d,p=S.p,t=Object.assign({},TH[thK],{sc:S.pal>=0?PAL[S.pal].sc:TH[thK].sc}),G=gridOf(d,p,64);S.G=G;
+ const ac=css('--ac'),ac2=css('--ac2'),N=G.N;
+ const i0=Math.round(($('x0').value)*(N-1)),x0=G.xs[i0];$('x0v').textContent=fm(x0);
+ let zm=0;G.zd.forEach(r=>r.forEach(v=>{if(v>zm)zm=v}));
+ let surf;
+ if(S.mode==='strata')surf={type:'surface',x:G.xs,y:G.ys,z:G.zd,colorscale:t.sc,cmin:0,cmax:zm,lighting:LT[S.lt],contours:{z:{show:true,usecolormap:true,project:{z:true}}},colorbar:{len:.7,thickness:12,tickfont:{color:'#fff'}}};
+ else if(S.mode==='clay')surf={type:'surface',x:G.xs,y:G.ys,z:G.zd,colorscale:[[0,t.clay],[1,t.clay]],showscale:false,lighting:LT[S.lt==="gallery"?"plaster":S.lt]};
+ else surf={type:'surface',x:G.xs,y:G.ys,z:G.zd,hidesurface:true,showscale:false,contours:{x:{show:true,color:ac,width:1,start:G.xs[0],end:G.xs[N-1],size:G.hx*4},y:{show:true,color:ac,width:1,start:G.ys[0],end:G.ys[N-1],size:G.hy*4}}};
+ const col=G.ys.map((_,j)=>G.zd[j][i0]);
+ const line={type:'scatter3d',mode:'lines',x:G.ys.map(()=>x0),y:G.ys,z:col.map(v=>v*1.01+1e-9),line:{color:ac2,width:7},hoverinfo:'skip'};
+ const smp={type:'scatter3d',mode:'markers',x:S.pts.map(q=>q[0]),y:S.pts.map(q=>q[1]),z:S.pts.map(q=>q[2]),marker:{size:2.5,color:ac2},hoverinfo:'skip'};
+ const H=hdrOf(G,+$('hdr').value);Plotly.react('p3',[surf,line,smp].concat(H?[{type:'surface',x:[G.xs[0],G.xs[N-1]],y:[G.ys[0],G.ys[N-1]],z:[[H.c,H.c],[H.c,H.c]],showscale:false,opacity:.3,colorscale:[[0,ac2],[1,ac2]],hoverinfo:'skip'}]:[]),Object.assign({margin:{l:0,r:0,t:10,b:0},showlegend:false,uirevision:d.id,
+  scene:{xaxis:axs('x',[G.x0,G.x1]),yaxis:axs('y',[G.y0,G.y1]),zaxis:axs('f(x,y)',[0,zm*1.1]),aspectmode:'manual',aspectratio:{x:1.2,y:1.2,z:.75},camera:{eye:{x:1.6,y:-1.6,z:1}}}},PL()),CF);
+ Plotly.react('p2',[{type:'contour',x:G.xs,y:G.ys,z:G.zd,colorscale:t.sc,ncontours:16,showscale:false,line:{width:.6,color:'rgba(255,255,255,.35)'}},
+  {type:'scatter',mode:'lines',x:[x0,x0],y:[G.y0,G.y1],line:{color:ac2,width:2},hoverinfo:'skip'},
+  {type:'scatter',mode:'markers',x:S.pts.map(q=>q[0]),y:S.pts.map(q=>q[1]),marker:{size:3,color:ac2,opacity:.7},hoverinfo:'skip'}].concat(H?[{type:'contour',x:G.xs,y:G.ys,z:G.zd,showscale:false,autocontour:false,contours:{coloring:'lines',start:H.c,end:H.c,size:1},line:{color:ac2,width:3},hoverinfo:'skip'}]:[]),
+  Object.assign({margin:{l:40,r:10,t:6,b:34},showlegend:false,xaxis:{color:'#dfe6f5',gridcolor:'rgba(255,255,255,.1)',title:'x'},yaxis:{color:'#dfe6f5',gridcolor:'rgba(255,255,255,.1)',title:'y'},uirevision:d.id},PL()),CF);
+ const ml=(tt)=>Object.assign({margin:{l:40,r:10,t:6,b:34},showlegend:false,xaxis:{color:'#dfe6f5',gridcolor:'rgba(255,255,255,.1)',title:tt},yaxis:{color:'#dfe6f5',gridcolor:'rgba(255,255,255,.1)'}},PL());
+ const fxv=G.fx[i0];
+ Plotly.react('pX',[{type:'scatter',mode:'lines',x:G.xs,y:G.fx,fill:'tozeroy',line:{color:ac,width:2.5}},{type:'scatter',mode:'lines',x:[x0,x0],y:[0,Math.max(...G.fx)],line:{color:ac2,width:2}}],ml('x'),CF);
+ Plotly.react('pY',[{type:'scatter',mode:'lines',x:G.ys,y:G.fy,fill:'tozeroy',line:{color:ac2,width:2.5}}],ml('y'),CF);
+ const cond=fxv>0?col.map(v=>v/fxv):col.map(()=>0);
+ Plotly.react('pC',[{type:'scatter',mode:'lines',x:G.ys,y:S.G.z.map(r=>r[i0]/(fxv||1)),fill:'tozeroy',line:{color:ac,width:2.5}}],ml('y | x = '+fm(x0)),CF);
+ $('rd').innerHTML=[['Mass in window',fm(G.mass)+(d.norm?' (normalised)':'')],['ρ (from surface)',fm(G.rho)],['Mode',`(${fm(G.arg[0])}, ${fm(G.arg[1])})`],['Entropy h(X,Y)',fm(G.ent)],['Slice x₀',fm(x0)],['f_X(x₀)',fm(fxv)],['Samples dropped','<span id="nS">'+S.pts.length+'</span>']].map(r=>`<div class="rd"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')+(H?`<div class="rd"><span>Pruned region keeps</span><b>${$('hdr').value}% of mass in ${fm(H.area)} units²</b></div>`:'')+(G.clipped?'<div class="rd"><span>Display</span><b>spike capped</b></div>':'');
+ tabShow();
+}
+$('tabs').onclick=e=>{const k=e.target.dataset.t;if(!k)return;S.tab=k;document.querySelectorAll('#tabs .btn').forEach(b=>b.classList.toggle('on',b.dataset.t===k));tabShow()};
+function tabShow(){
+ const d=S.d;if(!d)return;
+ $('tabBody').innerHTML=S.tab==='f'?`<div class="fm">${d.f}</div><div><b>Support:</b> ${d.sup}</div><div style="margin-top:8px"><b>Parameter ranges:</b> ${d.params.map(q=>q.l+' ∈ ['+q.min+', '+q.max+']').join(' · ')}</div>`:S.tab==='w'?d.wild:d.lin;
+}
+
+let V='home';
+const PAL=[
+{n:'Space',sc:[[0,'#06142b'],[.4,'#0a6fd8'],[.75,'#28e0ff'],[1,'#f2fdff']]},
+{n:'Mind',sc:[[0,'#2b1d00'],[.4,'#c98a00'],[.75,'#ffd23d'],[1,'#fffbe0']]},
+{n:'Reality',sc:[[0,'#2a0508'],[.4,'#a30f1f'],[.75,'#ff4a4a'],[1,'#ffe3dc']]},
+{n:'Power',sc:[[0,'#12051f'],[.4,'#5a1fb0'],[.75,'#c77dff'],[1,'#f6e9ff']]},
+{n:'Time',sc:[[0,'#04180c'],[.4,'#0f8a45'],[.75,'#5dff9c'],[1,'#eafff2']]},
+{n:'Soul',sc:[[0,'#2a1000'],[.4,'#c4540a'],[.75,'#ff9a3d'],[1,'#fff0dc']]}];
+const LT={gallery:{ambient:.55,diffuse:.85,specular:.45,roughness:.35,fresnel:.25},rim:{ambient:.35,diffuse:.65,specular:.85,roughness:.22,fresnel:.85},chrome:{ambient:.4,diffuse:.6,specular:1.4,roughness:.12,fresnel:.6},plaster:{ambient:.78,diffuse:.92,specular:.08,roughness:.85,fresnel:.05}};
+$('sw').innerHTML='<button class="swb on" data-p="-1" title="Follow theme">Theme</button>'+PAL.map((q,i)=>`<button class="swb" data-p="${i}" title="${q.n} Stone" style="background:linear-gradient(90deg,${q.sc.map(c=>c[1]).join(',')})"></button>`).join('');
+$('sw').onclick=e=>{const b=e.target.closest('.swb');if(!b)return;S.pal=+b.dataset.p;document.querySelectorAll('.swb').forEach(x=>x.classList.toggle('on',x===b));if(V==='studio')drawStudio();if(V==='cin')cinDraw()};
+$('lt').onclick=e=>{const l=e.target.dataset.l;if(!l)return;S.lt=l;document.querySelectorAll('#lt .btn').forEach(x=>x.classList.toggle('on',x.dataset.l===l));if(V==='studio')drawStudio();if(V==='cin')cinDraw()};
+$('hdr').oninput=()=>{$('hdrv').textContent=+$('hdr').value>0?$('hdr').value+'%':'off';drawStudio()};
+function hdrOf(G,pc){if(pc<=0)return null;const a=[];G.z.forEach(r=>r.forEach(v=>a.push(v)));a.sort((u,v)=>v-u);const cell=G.hx*G.hy;let tot=0;a.forEach(v=>tot+=v);tot*=cell;let acc=0,k=0;while(k<a.length&&acc<pc/100*tot){acc+=a[k]*cell;k++}return{c:a[Math.max(0,k-1)],area:k*cell}}
+$('nv').onclick=e=>{const v=e.target.dataset.v;if(!v)return;location.hash=v==='studio'?'#/'+(S.last||D[0].id):'#'+({home:'home',exh:'exhibition',duel:'duel',cin:'cinema'}[v])};
+
+/* ----- hero ----- */
+const H={d:D[8],ang:.6,raf:null};
+$('dock').innerHTML=D.map(d=>`<div class="dk" data-id="${d.id}"><canvas class="dkc" width="120" height="78"></canvas><span>${d.num.slice(4)} ${d.mn}</span></div>`).join('');
+$('dock').onmouseover=e=>{const c=e.target.closest('.dk');if(c){const d=D.find(q=>q.id===c.dataset.id);if(d!==H.d)heroDraw(d)}};
+$('dock').onclick=e=>{const c=e.target.closest('.dk');if(c)location.hash='#/'+c.dataset.id};
+function heroDraw(d){
+ if(d)H.d=d;const t=TH[thK],G=gridOf(H.d,defP(H.d),52);
+ Plotly.react('hs',[{type:'surface',x:G.xs,y:G.ys,z:G.zd,colorscale:t.sc,showscale:false,lighting:LT.gallery,contours:{z:{show:true,usecolormap:true,project:{z:true}}},hoverinfo:'skip'}],
+  {paper_bgcolor:'rgba(0,0,0,0)',margin:{l:0,r:0,t:0,b:0},scene:{xaxis:{visible:false},yaxis:{visible:false},zaxis:{visible:false},aspectmode:'manual',aspectratio:{x:1.2,y:1.2,z:.8},camera:{eye:{x:1.7*Math.cos(H.ang),y:1.7*Math.sin(H.ang),z:.9}}}},{displayModeBar:false,responsive:true});
+ $('hCap').innerHTML=`<b>${H.d.mn}</b>${H.d.name}`;
+}
+function heroStart(){heroStop();if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const f=()=>{H.ang+=.004;Plotly.relayout('hs',{'scene.camera.eye':{x:1.7*Math.cos(H.ang),y:1.7*Math.sin(H.ang),z:.9}});H.raf=requestAnimationFrame(f)};f()}
+function heroStop(){cancelAnimationFrame(H.raf)}
+
+/* ----- cinema ----- */
+const C={i:0,d:D[0],p:defP(D[0]),ang:.6,orbit:true,hold:false,tour:null,pulse:false,ph:0,last:0,raf:null,sp:[]};
+const THK=Object.keys(TH);
+function cinLoad(i){C.i=(i+13)%13;C.d=D[C.i];C.p=defP(C.d);cinDraw()}
+function cinDraw(){
+ const d=C.d,t=TH[thK],sc=S.pal>=0?PAL[S.pal].sc:t.sc,G=gridOf(d,C.p,50),ac=css('--ac');
+ Plotly.react('cp',[{type:'surface',x:G.xs,y:G.ys,z:G.zd,colorscale:sc,showscale:false,lighting:LT[S.lt],hoverinfo:'skip',contours:{z:{show:true,usecolormap:true,project:{z:true}}}}],
+  {paper_bgcolor:'rgba(0,0,0,0)',margin:{l:0,r:0,t:0,b:0},scene:{xaxis:{visible:false},yaxis:{visible:false},zaxis:{visible:false},aspectmode:'manual',aspectratio:{x:1.2,y:1.2,z:.75},camera:{eye:{x:2.1*Math.cos(C.ang),y:2.1*Math.sin(C.ang),z:.95}}}},{displayModeBar:false,responsive:true});
+ $('cI').textContent=d.num+' · '+t.n+' ('+t.y+')';$('cT').textContent=d.mn;$('cL').textContent=d.name+' · '+d.lore;$('cR').textContent='In the wild: '+d.wild;
+}
+function cinStart(){
+ cinStop();C.i=C.i||0;cinDraw();const cv=$('cpart');
+ const fit=()=>{cv.width=cv.clientWidth;cv.height=cv.clientHeight};fit();
+ C.sp=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),v:.0004+Math.random()*.0009,r:.6+Math.random()*1.8}));
+ const f=t=>{
+  if(C.orbit&&!C.hold){C.ang+=.0045;Plotly.relayout('cp',{'scene.camera.eye':{x:2.1*Math.cos(C.ang),y:2.1*Math.sin(C.ang),z:.95}})}
+  if(C.pulse&&t-C.last>70){C.last=t;C.ph+=.12;const q=C.d.params[0];C.p[q.k]=Math.min(q.max,Math.max(q.min,q.v+Math.sin(C.ph)*(q.max-q.min)*.2));cinDraw()}
+  const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);g.fillStyle=css('--ac2');
+  C.sp.forEach(s=>{s.y-=s.v;if(s.y<0){s.y=1;s.x=Math.random()}g.globalAlpha=.55;g.beginPath();g.arc(s.x*cv.width,s.y*cv.height,s.r,0,6.3);g.fill()});
+  C.raf=requestAnimationFrame(f)};
+ C.raf=requestAnimationFrame(f);
+}
+function cinStop(){cancelAnimationFrame(C.raf);clearInterval(C.tour);C.tour=null;if($('cTour'))$('cTour').classList.remove('on')}
+$('cp').addEventListener('pointerdown',()=>{C.hold=true});window.addEventListener('pointerup',()=>{C.hold=false});
+$('cPrev').onclick=()=>cinLoad(C.i-1);$('cNext').onclick=()=>cinLoad(C.i+1);
+$('cOrb').onclick=()=>{C.orbit=!C.orbit;$('cOrb').classList.toggle('on',C.orbit)};
+$('cPul').onclick=()=>{C.pulse=!C.pulse;$('cPul').classList.toggle('on',C.pulse);if(!C.pulse){C.p=defP(C.d);cinDraw()}};
+$('cTour').onclick=()=>{if(C.tour){clearInterval(C.tour);C.tour=null;$('cTour').classList.remove('on')}else{$('cTour').classList.add('on');C.tour=setInterval(()=>{applyTheme(THK[(THK.indexOf(thK)+1)%5]);cinLoad(C.i+1)},6000)}};
+$('cSur').onclick=()=>{S.pal=Math.floor(Math.random()*6);applyTheme(THK[Math.floor(Math.random()*5)]);cinLoad(Math.floor(Math.random()*13))};
+$('cPng').onclick=()=>Plotly.downloadImage('cp',{format:'png',width:1400,height:900,filename:'TVA_'+C.d.id});
+window.addEventListener('hashchange',route);
+try{const s=localStorage.getItem('tvaTheme');if(s&&TH[s])thK=s}catch(e){}
+applyTheme(thK);route();
+</script>
+</body>
+</html>
