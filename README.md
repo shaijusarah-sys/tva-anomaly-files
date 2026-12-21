@@ -6,8 +6,6 @@ An interactive 3D explorer for **13 rare bivariate distributions**, each filed a
 
 <!-- Add a screenshot or GIF: ![Preview](preview.png) -->
 
-Made for the **ST2CT0324 Multivariate Distributions** assignment, *Two Variables, One Picture*, at Rajagiri College of Social Sciences.
-
 ## What every distribution shows
 
 | Required item | Where to find it |
