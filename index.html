@@ -65,6 +65,7 @@ input[type=range]{width:100%;accent-color:var(--ac)}
 .duel{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:900px){.duel{grid-template-columns:1fr}}
 .duel .pl{height:430px}
+.md{height:300px}
 footer{text-align:center;padding:26px 14px;color:var(--mu);font-size:.9rem}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -152,6 +153,16 @@ footer{text-align:center;padding:26px 14px;color:var(--mu);font-size:.9rem}
   <div class="panel"><h4 class="disp">f_X(x)</h4><div id="pX" class="sm"></div></div>
   <div class="panel"><h4 class="disp">f_Y(y)</h4><div id="pY" class="sm"></div></div>
   <div class="panel"><h4 class="disp">f(y | x₀)</h4><div id="pC" class="sm"></div></div>
+ </div>
+ <div class="r3" style="grid-template-columns:1fr 1fr 1fr">
+  <div class="panel"><h4 class="disp">Joint CDF · F(x, y)</h4><div id="pF" class="md"></div></div>
+  <div class="panel"><h4 class="disp">Conditional f(x | y₀)</h4><div class="pr"><div class="top"><span>y₀</span><b id="y0v">0</b></div><input type="range" id="y0" min="0" max="1" step="0.001" value="0.5"></div><div id="pXC" style="height:240px"></div></div>
+  <div class="panel"><h4 class="disp">Means, variances &amp; covariance</h4><div id="mom"></div></div>
+ </div>
+ <div class="r3" style="grid-template-columns:1fr 1fr 1fr">
+  <div class="panel"><h4 class="disp">MGF · M(t₁, t₂)</h4><div id="pM" class="md"></div></div>
+  <div class="panel"><h4 class="disp">CF · |φ(t₁, t₂)|</h4><div id="pCF" class="md"></div></div>
+  <div class="panel"><h4 class="disp">Notes &amp; references</h4><div id="rn" class="tx"></div></div>
  </div>
  <div class="panel" style="margin-top:16px">
   <div class="tabs" id="tabs"><button class="btn on" data-t="f">Formula anatomy</button><button class="btn" data-t="w">In the wild</button><button class="btn" data-t="l">Lineage</button></div>
@@ -346,7 +357,7 @@ function route(){
  document.querySelectorAll('#nv a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
  document.body.style.overflow=v==='cin'?'hidden':'';
  if(v==='studio')open(d);
- else{S.d=null;['p3','p2','pX','pY','pC'].forEach(i=>{try{Plotly.purge(i)}catch(e){}})}
+ else{S.d=null;['p3','p2','pX','pY','pC','pF','pXC','pM','pCF'].forEach(i=>{try{Plotly.purge(i)}catch(e){}})}
  if(v==='home'){heroDraw();heroStart()}
  if(v==='duel')duelDraw();
  if(v==='cin')cinStart();
@@ -355,7 +366,7 @@ function route(){
 function open(d){
  S.d=d;S.last=d.id;S.p=defP(d);S.pts=[];$('hdr').value=0;$('hdrv').textContent='off';$('pick').value=d.id;$('sT').textContent=d.mn;$('sI').textContent=d.num+' · '+d.name;
  $('sHead').innerHTML=`<div style="display:flex;gap:28px;flex-wrap:wrap"><div style="flex:2;min-width:280px"><div style="color:var(--ac2);font-weight:600">${d.num} · ${d.kind}</div><div class="tx" style="margin-top:6px"><b style="color:var(--ac)">TVA file note.</b> ${d.lore}</div></div><div style="flex:1;min-width:240px"><b class="disp" style="font-size:1.4rem;color:var(--ac)">Key applications</b><ul class="ap">${d.apps.map(a=>`<li>${a}</li>`).join('')}</ul></div></div>`;
- buildParams();$('x0').value=.5;tabShow();drawStudio();
+ buildParams();$('x0').value=.5;$('y0').value=.5;tabShow();drawStudio();
 }
 function buildParams(){
  $('params').innerHTML='';
@@ -414,8 +425,72 @@ function drawStudio(){
  const cond=fxv>0?col.map(v=>v/fxv):col.map(()=>0);
  Plotly.react('pC',[{type:'scatter',mode:'lines',x:G.ys,y:S.G.z.map(r=>r[i0]/(fxv||1)),fill:'tozeroy',line:{color:ac,width:2.5}}],ml('y | x = '+fm(x0)),CF);
  $('rd').innerHTML=[['Mass in window',fm(G.mass)+(d.norm?' (normalised)':'')],['ρ (from surface)',fm(G.rho)],['Mode',`(${fm(G.arg[0])}, ${fm(G.arg[1])})`],['Entropy h(X,Y)',fm(G.ent)],['Slice x₀',fm(x0)],['f_X(x₀)',fm(fxv)],['Samples dropped','<span id="nS">'+S.pts.length+'</span>']].map(r=>`<div class="rd"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')+(H?`<div class="rd"><span>Pruned region keeps</span><b>${$('hdr').value}% of mass in ${fm(H.area)} units²</b></div>`:'')+(G.clipped?'<div class="rd"><span>Display</span><b>spike capped</b></div>':'');
+ drawReq(d,p,G,t.sc);
  tabShow();
 }
+/* ---------- REQUIRED ANALYSIS: CDF, X|Y, moments, MGF, CF, references ---------- */
+const TR={lomax:()=>[-3,0],invdir:()=>[-3,0],gum2:()=>[-3,.9],exco:p=>[-3,.9*Math.min(p.l1,p.l2)],jsu:null,cauchyc:null};
+const U=()=>({mx:.5,my:.5,vx:1/12,vy:1/12});
+const EXM={plackett:U,amh:U,gb:U,joe:U,
+ gum2:p=>({mx:1,my:1,vx:1,vy:1,cv:p.al/4}),
+ lomax:p=>{const a=p.a,k=1/(a-1),m=a>1,v=a>2;return{mx:m?p.s1*k:null,my:m?p.s2*k:null,vx:v?p.s1*p.s1*a*k*k/(a-2):null,vy:v?p.s2*p.s2*a*k*k/(a-2):null,cv:v?p.s1*p.s2*k*k/(a-2):null}},
+ invdir:p=>{const k=p.a3-1,m=p.a3>1,v=p.a3>2,q=k*k*(p.a3-2);return{mx:m?p.a1/k:null,my:m?p.a2/k:null,vx:v?p.a1*(p.a1+p.a3-1)/q:null,vy:v?p.a2*(p.a2+p.a3-1)/q:null,cv:v?p.a1*p.a2/q:null}},
+ cauchyc:()=>({mx:null,my:null,vx:null,vy:null,cv:null})};
+const BND='Bounded support, so the MGF exists for every t. There is no simple closed form, so it is computed numerically.';
+const MGN={plackett:BND,amh:BND,gb:BND,joe:BND,pearson2:BND+' The distribution is elliptical, so the CF depends on t only through tᵀΣt.',
+ lomax:'The MGF exists only for t₁, t₂ ≤ 0 (polynomial tail), so it is shown on that region. The CF always exists.',
+ kotz:'Elliptical, so the CF depends on t only through tᵀΣt. MGF and CF are computed numerically over the window.',
+ jsu:'The MGF does not exist (the sinh transform makes the tails heavier than exponential), so only the CF is shown.',
+ ncond:'Gaussian-type tails (c > 0), so the MGF exists. Computed numerically over the window.',
+ exco:'Exponential tails: the MGF exists only for t₁ < λ₁ and t₂ < λ₂, so it is shown on that region.',
+ invdir:'Polynomial tails: the MGF exists only for t ≤ 0, so it is shown on that region. The CF always exists.',
+ gum2:'Closed form: M(t₁,t₂) = 1/[(1−t₁)(1−t₂)] + α t₁t₂ / [(2−t₁)(1−t₁)(2−t₂)(1−t₂)], for t₁, t₂ < 1.',
+ cauchyc:'No moments exist, so there is no MGF, mean, variance or covariance. The CF exists and is computed numerically over the window.'};
+const GR={cop:'Nelsen (2006), An Introduction to Copulas, 2nd ed., Springer.',cs:'Arnold, Castillo & Sarabia (1999), Conditional Specification of Statistical Models, Springer.',gen:'Kotz, Balakrishnan & Johnson (2000), Continuous Multivariate Distributions, Vol. 1, 2nd ed., Wiley.'};
+function momN(G){
+ const{N,xs,ys,z,hx,hy}=G,w=i=>(i===0||i===N-1)?.5:1;let M=0,sx=0,sy=0,sxx=0,syy=0,sxy=0;
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){const v=z[j][i]*w(i)*w(j)*hx*hy;M+=v;sx+=v*xs[i];sy+=v*ys[j];sxx+=v*xs[i]*xs[i];syy+=v*ys[j]*ys[j];sxy+=v*xs[i]*ys[j]}
+ const mx=sx/M,my=sy/M;return{mx,my,vx:sxx/M-mx*mx,vy:syy/M-my*my,cv:sxy/M-mx*my};
+}
+function cdfOf(G){
+ const{N,z}=G,C=[];let tot=0;
+ for(let j=0;j<N;j++){C.push([]);for(let i=0;i<N;i++)C[j].push(z[j][i]+(j?C[j-1][i]:0)+(i?C[j][i-1]:0)-(i&&j?C[j-1][i-1]:0))}
+ tot=C[N-1][N-1];return C.map(r=>r.map(v=>tot>0?v/tot:0));
+}
+function tf(G,mode,ta,tb,n){
+ const{N,xs,ys,z}=G,w=i=>(i===0||i===N-1)?.5:1,pts=[];let M=0;
+ for(let j=0;j<N;j+=2)for(let i=0;i<N;i+=2){const v=z[j][i]*w(i)*w(j);if(v>0){pts.push([xs[i],ys[j],v]);M+=v}}
+ const ts=Array.from({length:n},(_,k)=>ta+(tb-ta)*k/(n-1));
+ const Z=ts.map(t2=>ts.map(t1=>{let re=0,im=0;
+  for(const[x,y,v]of pts){const a=t1*x+t2*y;if(mode==='m')re+=v*Math.exp(a);else{re+=v*Math.cos(a);im+=v*Math.sin(a)}}
+  return mode==='m'?re/M:Math.hypot(re,im)/M}));
+ return{ts,Z};
+}
+function drawReq(d,p,G,sc){
+ const N=G.N,ml=tt=>Object.assign({margin:{l:40,r:10,t:6,b:34},showlegend:false,xaxis:{color:'#dfe6f5',gridcolor:'rgba(255,255,255,.1)',title:tt},yaxis:{color:'#dfe6f5',gridcolor:'rgba(255,255,255,.1)'}},PL());
+ const sc3=(tx,ty,tz,zr)=>Object.assign({margin:{l:0,r:0,t:6,b:0},showlegend:false,uirevision:d.id,scene:{xaxis:axs(tx),yaxis:axs(ty),zaxis:axs(tz,zr),aspectmode:'manual',aspectratio:{x:1.2,y:1.2,z:.7},camera:{eye:{x:1.6,y:-1.6,z:1}}}},PL());
+ Plotly.react('pF',[{type:'surface',x:G.xs,y:G.ys,z:cdfOf(G),colorscale:sc,showscale:false,cmin:0,cmax:1}],sc3('x','y','F(x,y)',[0,1.02]),CF);
+ const j0=Math.round(+$('y0').value*(N-1)),y0=G.ys[j0],fyv=G.fy[j0];$('y0v').textContent=fm(y0);
+ Plotly.react('pXC',[{type:'scatter',mode:'lines',x:G.xs,y:G.z[j0].map(v=>v/(fyv||1)),fill:'tozeroy',line:{color:css('--ac2'),width:2.5}}],ml('x | y = '+fm(y0)),CF);
+ const nm=momN(G),ex=EXM[d.id]?EXM[d.id](p):{},g=k=>(k in ex)?ex[k]:nm[k];
+ const vx=g('vx'),vy=g('vy'),cv=g('cv'),rho=(vx!=null&&vy!=null&&cv!=null)?cv/sq(vx*vy):null,sh=v=>v===null?'does not exist':fm(v);
+ $('mom').innerHTML=[['E[X]',sh(g('mx'))],['E[Y]',sh(g('my'))],['Var(X)',sh(vx)],['Var(Y)',sh(vy)],['Cov(X,Y)',sh(cv)],['Correlation ρ',rho===null?'undefined':fm(rho)]].map(r=>`<div class="rd"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')+'<div class="tx" style="font-size:.85rem;margin-top:8px">Exact where a closed form is known, otherwise computed numerically over the plotted window.</div>';
+ const tr=(d.id in TR)?TR[d.id]:()=>[-2,2];
+ if(tr===null){['pM'].forEach(i=>{Plotly.purge(i);$(i).innerHTML='<div class="tx" style="padding:14px">The MGF does not exist for this distribution.</div>'})}
+ else{
+  if(!$('pM').classList.contains('js-plotly-plot'))$('pM').innerHTML='';
+  const r=tr(p),m=tf(G,'m',r[0],r[1],21);
+  Plotly.react('pM',[{type:'surface',x:m.ts,y:m.ts,z:m.Z,colorscale:sc,showscale:false}],sc3('t₁','t₂','M(t₁,t₂)'),CF);
+ }
+ const T=Math.min(30,Math.max(3,18/Math.max(G.x1-G.x0,G.y1-G.y0))),c=tf(G,'c',-T,T,21);
+ Plotly.react('pCF',[{type:'surface',x:c.ts,y:c.ts,z:c.Z,colorscale:sc,showscale:false}],sc3('t₁','t₂','|φ(t₁,t₂)|'),CF);
+ const cs=d.kind==='Conditionally specified',cp=d.kind==='Copula density';
+ $('rn').innerHTML='<div class="fm">F(x,y) = P(X ≤ x, Y ≤ y)<br>M(t₁,t₂) = E[e^(t₁X + t₂Y)]<br>φ(t₁,t₂) = E[e^(i(t₁X + t₂Y))]</div>'+
+  '<div><b>Effect of the parameters:</b> move any slider under Parameters and every plot on this page updates.</div>'+
+  '<div style="margin-top:8px"><b>MGF and CF:</b> '+MGN[d.id]+'</div>'+
+  '<div style="margin-top:8px"><b>References</b><ul class="ap"><li>'+d.lin+'</li>'+(cp?'<li>'+GR.cop+'</li>':'')+(cs?'<li>'+GR.cs+'</li>':'')+'<li>'+GR.gen+'</li></ul></div>';
+}
+$('y0').oninput=()=>{if(S.d)drawStudio()};
 $('tabs').onclick=e=>{const k=e.target.dataset.t;if(!k)return;S.tab=k;document.querySelectorAll('#tabs .btn').forEach(b=>b.classList.toggle('on',b.dataset.t===k));tabShow()};
 function tabShow(){
  const d=S.d;if(!d)return;
